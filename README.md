@@ -6,6 +6,7 @@ Tai lieu setup va giai thich chi tiet cho nguoi moi hoc Data Engineering nam o:
 
 - [Huong dan setup, chay va hieu data pipeline](docs/SETUP_AND_PIPELINE.md)
 - [Giai thich Dockerfile va Docker Compose](docs/DOCKER.md)
+- [Giai thich runtime screenshots: Airflow, pgAdmin, Docker](docs/RUNTIME_SCREENSHOTS.md)
 - [Troubleshooting debug Docker/Airflow CLI](docs/DEBUG_DOCKER_CLI_TROUBLESHOOTING.md)
 - [Data Engineer Workflow](docs/DATA_ENGINEER_WORKFLOW.md)
 - [Huong dan setup CI/CD co ban cho project nay](docs/CICD_SETUP.md)
