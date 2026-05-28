@@ -5,6 +5,7 @@
 Tai lieu setup va giai thich chi tiet cho nguoi moi hoc Data Engineering nam o:
 
 - [Huong dan setup, chay va hieu data pipeline](docs/SETUP_AND_PIPELINE.md)
+- [Huong dan Apache Airflow cho beginner](docs/AIRFLOW_GUIDE.md)
 - [Giai thich Dockerfile va Docker Compose](docs/DOCKER.md)
 - [Giai thich runtime screenshots: Airflow, pgAdmin, Docker](docs/RUNTIME_SCREENSHOTS.md)
 - [Troubleshooting debug Docker/Airflow CLI](docs/DEBUG_DOCKER_CLI_TROUBLESHOOTING.md)
