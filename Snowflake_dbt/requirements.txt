@@ -1,0 +1,7 @@
+pandas==1.5.3
+apache-airflow-providers-mysql
+apache-airflow-providers-snowflake
+snowflake-connector-python[pandas]
+snowflake-sqlalchemy
+dbt-core
+dbt-snowflake
