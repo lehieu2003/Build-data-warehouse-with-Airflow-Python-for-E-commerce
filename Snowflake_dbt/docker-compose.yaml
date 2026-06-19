@@ -41,7 +41,6 @@ services:
       start_period: 5s
     networks:
       - snowflake_dbt_network
-    restart: always
 
   airflow-webserver:
     <<: *airflow-common
@@ -54,7 +53,6 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
-    restart: always
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
@@ -69,7 +67,6 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
-    restart: always
     depends_on:
       <<: *airflow-common-depends-on
       airflow-init:
