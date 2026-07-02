@@ -6,3 +6,4 @@ __pycache__/
 target/
 .user.yml
 dbt_packages/
+Snowflake_dbt/.harness/

@@ -150,3 +150,48 @@ MART_SALES_DAILY
 MART_PRODUCT_PERFORMANCE
 MART_CITY_REVENUE
 ```
+
+## Harness System
+
+The Harness System is a read-only CLI assistant for understanding this Snowflake/dbt pipeline. It can inspect approved project files, explain the Airflow DAG, summarize dbt models, route questions to lightweight sub-agents, and persist chat sessions.
+
+Setup:
+
+```powershell
+cd Snowflake_dbt
+pip install -r requirements.txt
+```
+
+Required environment variables:
+
+```text
+OPENAI_API_KEY=...
+GPT_MODEL_NANO=gpt-4.1-nano
+GPT_MODEL_MINI=gpt-4.1-mini
+```
+
+Commands:
+
+```powershell
+python harness.py inspect
+python harness.py ask "What does this pipeline do?"
+python harness.py chat
+python harness.py sessions
+```
+
+Safety limits:
+
+- The harness is read-only.
+- It does not run Docker, Airflow, dbt, Snowflake, MySQL, or shell commands.
+- It does not read `.env`, logs, dbt `target`, generated packages, or credentials.
+- Runtime session files and logs are stored under `.harness/`.
+
+Example questions:
+
+```text
+What does this pipeline do?
+Explain the dbt marts.
+How does data move from MySQL to Snowflake?
+What does the Airflow DAG run?
+Which models should Power BI use?
+```
