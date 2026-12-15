@@ -101,7 +101,7 @@ Lenh quick check:
 docker exec de_psql psql -U admin -d postgres -c "\dt staging.*"
 docker exec de_psql psql -U admin -d postgres -c "\dt warehouse.*"
 docker exec de_psql psql -U admin -d postgres -c "\dt mart.*"
-docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) FROM warehouse.fact_orders;"
+docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) FROM warehouse.fact_order_items;"
 ```
 
 ## 7. Data serving layer: ban giao cho BI

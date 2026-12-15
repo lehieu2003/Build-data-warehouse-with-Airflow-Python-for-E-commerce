@@ -340,7 +340,7 @@ docker exec -it de_psql psql -U admin -d postgres -c "\dt warehouse.*"
 Kiem tra so dong bang fact:
 
 ```powershell
-docker exec -it de_psql psql -U admin -d postgres -c "SELECT COUNT(*) FROM warehouse.fact_orders;"
+docker exec -it de_psql psql -U admin -d postgres -c "SELECT COUNT(*) FROM warehouse.fact_order_items;"
 ```
 
 Kiem tra cac bang mart:
@@ -353,7 +353,7 @@ docker exec -it de_psql psql -U admin -d postgres -c "SELECT COUNT(*) FROM mart.
 Chay thu query doanh thu theo thang:
 
 ```powershell
-docker exec -it de_psql psql -U admin -d postgres -c "SELECT d.month, SUM(f.total_amount) AS total_revenue FROM warehouse.fact_orders f JOIN warehouse.dim_dates d ON f.order_date_key = d.date_key GROUP BY d.month ORDER BY d.month;"
+docker exec -it de_psql psql -U admin -d postgres -c "SELECT d.month, SUM(f.total_amount) AS total_revenue FROM warehouse.fact_order_items f JOIN warehouse.dim_dates d ON f.order_date_key = d.date_key GROUP BY d.month ORDER BY d.month;"
 ```
 
 Luu y: trong SQL tu Power BI hoac psql, nen them prefix schema `warehouse.` hoac `mart.` truoc ten bang neu search path chua duoc cau hinh.

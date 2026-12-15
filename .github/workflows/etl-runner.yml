@@ -126,7 +126,8 @@ jobs:
 
       - name: Verify mart tables contain data
         run: |
-          docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) AS fact_orders_count FROM warehouse.fact_orders;"
+          docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) AS fact_order_items_count FROM warehouse.fact_order_items;"
+          docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) AS fact_payments_count FROM warehouse.fact_payments;"
           docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) AS mart_sales_daily_count FROM mart.mart_sales_daily;"
           docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) AS mart_product_performance_count FROM mart.mart_product_performance;"
           docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) AS mart_city_revenue_count FROM mart.mart_city_revenue;"
