@@ -1,32 +1,86 @@
 version: 2
 
 models:
-  - name: fact_orders
+  - name: dim_customers
+    columns:
+      - name: customer_key
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [unique, not_null]
+
+  - name: dim_products
+    columns:
+      - name: product_key
+        tests: [unique, not_null]
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: dim_sellers
+    columns:
+      - name: seller_key
+        tests: [unique, not_null]
+
+  - name: dim_geolocation
+    columns:
+      - name: geolocation_key
+        tests: [unique, not_null]
+
+  - name: dim_payments
+    columns:
+      - name: payment_key
+        tests: [unique, not_null]
+
+  - name: fact_order_items
+    description: "Grain: one order item (order_id + order_item_id)."
     columns:
       - name: order_id
-        tests:
-          - not_null
+        tests: [not_null]
       - name: total_amount
+        tests: [not_null]
+      - name: customer_key
         tests:
           - not_null
+          - relationships: {to: ref('dim_customers'), field: customer_key}
+      - name: product_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_products'), field: product_key}
+      - name: seller_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_sellers'), field: seller_key}
+      - name: geolocation_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_geolocation'), field: geolocation_key}
+
+  - name: fact_payments
+    description: "Grain: one payment line (order_id + payment_sequential)."
+    columns:
+      - name: payment_value
+        tests: [not_null]
+      - name: customer_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_customers'), field: customer_key}
+      - name: payment_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_payments'), field: payment_key}
 
   - name: mart_sales_daily
     columns:
       - name: order_date
-        tests:
-          - not_null
+        tests: [not_null]
       - name: total_revenue
-        tests:
-          - not_null
+        tests: [not_null]
 
   - name: mart_product_performance
     columns:
       - name: product_id
-        tests:
-          - not_null
+        tests: [not_null]
 
   - name: mart_city_revenue
     columns:
       - name: total_revenue
-        tests:
-          - not_null
+        tests: [not_null]
