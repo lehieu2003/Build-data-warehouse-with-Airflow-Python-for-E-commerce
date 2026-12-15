@@ -76,7 +76,7 @@ Vi du:
 ```text
 extract_and_load_to_staging
 transform_dim_customers
-transform_fact_orders
+transform_fact_order_items
 publish_mart_sales_daily
 ```
 
@@ -142,7 +142,7 @@ Vi du:
 ```text
 DAG: e_commerce_dw_etl
 DAG Run: manual__2026-05-26...
-Task: transform_fact_orders
+Task: transform_fact_order_items
 ```
 
 Do la mot task instance.
@@ -581,35 +581,26 @@ warehouse.dim_payments
 
 ## 8. Load group
 
-Task:
+Group nay co 3 task:
 
 ```text
-transform_fact_orders
+transform_fact_order_items   (chay song song)
+transform_fact_payments      (chay song song)
+validate_fact_totals         (chay sau hai task tren)
 ```
 
-Task nay tao fact table:
+Hai task dau tao 2 fact table:
 
 ```text
-warehouse.fact_orders
+warehouse.fact_order_items   grain: 1 mon trong don (order_id + order_item_id)
+warehouse.fact_payments      grain: 1 lan thanh toan (order_id + payment_sequential)
 ```
 
-Doc cac bang:
+Logic nam trong `plugins/warehouse_transforms.py` (pandas thuan, test duoc ngoai Airflow).
+`fact_order_items` doc `staging.stg_orders`, `stg_order_items`, `stg_customers`; `fact_payments`
+doc `stg_payments` va `stg_orders`. Ca hai tra cuu surrogate key tu dimension bang left join.
 
-```text
-staging.stg_orders
-staging.stg_order_items
-staging.stg_payments
-staging.stg_customers
-```
-
-Merge theo:
-
-```text
-order_id
-customer_id
-```
-
-Tinh metric:
+Metric trong `fact_order_items`:
 
 ```text
 total_amount = price + freight_value
@@ -617,28 +608,17 @@ delivery_time = delivered_customer_date - order_purchase_timestamp
 estimated_delivery_time = estimated_delivery_date - order_purchase_timestamp
 ```
 
-Cot quan trong trong fact:
-
-```text
-order_id
-customer_key
-product_key
-seller_key
-geolocation_key
-payment_key
-order_date_key
-order_status
-price
-freight_value
-total_amount
-payment_value
-delivery_time
-estimated_delivery_time
-```
+Task `validate_fact_totals` so tong `price + freight_value` va `payment_value` trong fact voi
+staging, lech qua 0.05 thi fail DAG.
 
 Luu y quan trong cho phong van:
 
-Trong project hoc tap nay, key mapping con don gian. `product_key`, `seller_key`, `customer_key` dang gan bang business id tu source o mot so cho, khong phai surrogate key production-grade. Neu lam production, can define grain ro hon va map surrogate key dung hon.
+- **Grain la gi?** "Moi dong cua bang nay dai dien cho cai gi?" Bang cu join items voi payments
+  nen moi mon bi nhan theo so lan thanh toan, doanh thu cao hon that 4.6%. Tach thanh 2 fact,
+  moi fact mot grain.
+- Fact luu **surrogate key** cua dimension (so nguyen), khong phai business id. Khong de hai cot
+  cung ten key nhung khac nghia o fact va dim.
+- Xem them `docs/WAREHOUSE_DESIGN.md`.
 
 ## 9. Publish marts group
 
@@ -1062,7 +1042,7 @@ Kiem tra count:
 docker exec -it mysql mysql -uadmin -padmin olist -e "SELECT COUNT(*) FROM orders;"
 ```
 
-### Task transform_fact_orders fail
+### Task transform_fact_order_items / transform_fact_payments fail
 
 Task nay merge nhieu bang nen loi co the den tu:
 
@@ -1075,8 +1055,12 @@ Task nay merge nhieu bang nen loi co the den tu:
 Doc log cua task:
 
 ```text
-transform_fact_orders
+transform_fact_order_items
+transform_fact_payments
+validate_fact_totals
 ```
+
+Neu `validate_fact_totals` fail, loi nam o logic fact: tong fact khong bang tong staging (thuong la join nhan dong hoac mat dong).
 
 ## 16. Airflow khong xu ly data thay ban
 

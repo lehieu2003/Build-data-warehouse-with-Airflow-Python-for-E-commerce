@@ -269,26 +269,17 @@ Mot so bien doi dang chu y:
 
 ### Load group
 
-Task `transform_fact_orders` tao bang fact:
+Nhom `load` co 3 task:
 
-```text
-warehouse.fact_orders
-```
+- `transform_fact_order_items` tao `warehouse.fact_order_items`. **1 dong = 1 mon trong don**.
+  Merge orders, order_items, customers; tinh `total_amount = price + freight_value`,
+  `delivery_time` va `estimated_delivery_time` (so ngay).
+- `transform_fact_payments` tao `warehouse.fact_payments`. **1 dong = 1 lan thanh toan**.
+- `validate_fact_totals` so tong fact voi staging, lech qua 0.05 thi fail.
 
-Bang fact duoc tao bang cach merge:
-
-- orders
-- order_items
-- payments
-- customers
-
-Sau do tinh cac metric:
-
-- `total_amount = price + freight_value`
-- `delivery_time`: so ngay tu luc mua den luc giao hang cho customer.
-- `estimated_delivery_time`: so ngay tu luc mua den ngay giao hang du kien.
-
-Bang fact chua cac khoa lien ket toi dimension va cac chi so phan tich doanh thu/don hang.
+Hai fact tra cuu **surrogate key** tu dimension (left join), khong join truc tiep voi nhau.
+Ly do: mot don co the co nhieu dong payment, join items voi payments se nhan dong va lam doanh
+thu cao hon that. Chi tiet trong `docs/WAREHOUSE_DESIGN.md`.
 
 ### Publish marts group
 
@@ -305,23 +296,26 @@ Tat ca mart dang theo che do full refresh: moi lan DAG chay se truncate va inser
 Warehouse trong project theo huong star schema don gian:
 
 ```text
-dim_customers    dim_products    dim_sellers
-       \              |              /
-        \             |             /
-         \            |            /
-          fact_orders
-         /     |       \
-dim_dates  dim_payments  dim_geolocation
+dim_customers   dim_products   dim_sellers   dim_geolocation
+        \            |              |            /
+         \           |              |           /
+          fact_order_items   (1 dong = 1 mon)
+
+dim_customers   dim_payments   dim_dates
+        \            |            /
+          fact_payments   (1 dong = 1 lan thanh toan)
 ```
 
-Bang fact nam o trung tam vi day la noi ghi nhan su kien ban hang: mot order item/payment sau khi merge. Dimension dung de cat lat va group by du lieu fact.
+Hai fact nam o trung tam vi day la noi ghi nhan su kien (mot mon duoc ban, mot lan thanh
+toan). Dimension dung de cat lat va group by. Hai fact chi gap nhau qua dimension dung chung.
 
 Vi du cau hoi business:
 
-- Doanh thu theo thang: join `fact_orders` voi `dim_dates`.
-- So don theo trang thai: group by `order_status` trong `fact_orders`.
-- San pham ban chay theo category: join `fact_orders` voi `dim_products`.
-- Doanh thu theo khu vuc: join `fact_orders` voi `dim_geolocation`.
+- Doanh thu theo thang: join `fact_order_items` voi `dim_dates`.
+- So don theo trang thai: `COUNT(DISTINCT order_id)` group by `order_status` trong `fact_order_items`.
+- San pham ban chay theo category: join `fact_order_items` voi `dim_products` bang `product_key`.
+- Doanh thu theo khu vuc: join `fact_order_items` voi `dim_geolocation` bang `geolocation_key`.
+- Tong tien khach da tra: `SUM(payment_value)` trong `fact_payments`.
 
 ## 12. Kiem tra ket qua trong PostgreSQL
 
@@ -463,7 +457,7 @@ docker compose logs airflow-scheduler
 
 ### DAG fail o buoc transform fact
 
-Mo log cua task `transform_fact_orders`. Buoc nay merge nhieu bang nen thuong fail neu:
+Mo log cua task `transform_fact_order_items`, `transform_fact_payments` hoac `validate_fact_totals`. Cac buoc nay merge nhieu bang nen thuong fail neu:
 
 - Du lieu source chua load du.
 - Bang staging chua duoc tao.
