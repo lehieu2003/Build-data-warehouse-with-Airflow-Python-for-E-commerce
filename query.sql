@@ -3,7 +3,7 @@ SELECT
     d.month,
     SUM(f.total_amount) AS total_revenue
 FROM 
-    warehouse.fact_orders f
+    warehouse.fact_order_items f
 JOIN 
     warehouse.dim_dates d ON f.order_date_key = d.date_key
 GROUP BY 
@@ -14,9 +14,9 @@ ORDER BY
 -- Số Lượng Đơn Hàng Theo Trạng Thái
 SELECT 
     f.order_status,
-    COUNT(f.order_id) AS order_count
+    COUNT(DISTINCT f.order_id) AS order_count
 FROM 
-    warehouse.fact_orders f
+    warehouse.fact_order_items f
 GROUP BY 
     f.order_status
 ORDER BY 
@@ -25,11 +25,11 @@ ORDER BY
 -- Số Lượng Sản Phẩm Bán Ra Theo Danh Mục
 SELECT 
     p.product_category_name,
-    count(f.order_id) AS total_sold
+    count(*) AS total_sold
 FROM 
-    warehouse.fact_orders f
+    warehouse.fact_order_items f
 JOIN 
-    warehouse.dim_products p ON f.product_key = p.product_id 
+    warehouse.dim_products p ON f.product_key = p.product_key
 GROUP BY 
     p.product_category_name
 ORDER BY 
@@ -40,7 +40,7 @@ SELECT
     g.geolocation_city,
     SUM(f.total_amount) AS total_revenue
 FROM 
-    warehouse.fact_orders f
+    warehouse.fact_order_items f
 JOIN 
     warehouse.dim_geolocation g ON f.geolocation_key = g.geolocation_key
 GROUP BY 
