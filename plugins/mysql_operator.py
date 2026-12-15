@@ -9,8 +9,9 @@ class MySQLOperators:
         try:
             self.mysqlhook = MySqlHook(mysql_conn_id=conn_id)
             self.mysql_conn = self.mysqlhook.get_conn()
-        except:
-            logging.error(f"Can't connect to {conn_id} database")
+        except Exception:
+            logging.exception(f"Can't connect to {conn_id} database")
+            raise
     def get_data_to_pd(self, query=None):
         return self.mysqlhook.get_pandas_df(query)
     
@@ -22,8 +23,9 @@ class MySQLOperators:
             cur = self.mysql_conn.cursor()
             cur.execute(query)
             self.mysql_conn.commit()
-        except:
-            logging.ERROR(f"cant execute query: {query}")
+        except Exception:
+            logging.exception(f"cant execute query: {query}")
+            raise
     
     def insert_dataframe_into_table(self, table_name, dataframe, data, chunk_size=100000):
         # if create_table_like != "":
@@ -55,8 +57,9 @@ class MySQLOperators:
                         conn.commit()
                 conn.commit()
             
-        except:
-            logging.ERROR(f"cant execute {query}")
+        except Exception:
+            logging.exception(f"cant execute {query}")
+            raise
     
     def delete_records_in_table(self, table_name, key_field, values):
         query = TemplateOperatorDB(table_name).create_delete_query(key_field, values)
@@ -76,8 +79,9 @@ class MySQLOperators:
                     print(f"deleted {num_records} records")
                     conn.commit()
                 conn.commit()
-        except:
-            logging.ERROR(f"cant execute {query}")
+        except Exception:
+            logging.exception(f"cant execute {query}")
+            raise
         
     def insert_data_into_table(self, table_name, data, create_table_like=""):
         if create_table_like != "":
@@ -88,8 +92,9 @@ class MySQLOperators:
             conn.commit()
         try:
             self.mysqlhook.insert_rows(table_name, data)
-        except:
-            logging.ERROR(f"cant insert data into {table_name}")
+        except Exception:
+            logging.exception(f"cant insert data into {table_name}")
+            raise
     
     def remove_table_if_exists(self, table_name):
         try:
@@ -97,8 +102,9 @@ class MySQLOperators:
             cur = self.mysql_conn.cursor()
             cur.execute(remove_table)
             self.mysql_conn.commit()
-        except:
-            logging.ERROR(f"cant remove table: {table_name}")
+        except Exception:
+            logging.exception(f"cant remove table: {table_name}")
+            raise
     
     def truncate_all_data_from_table(self, table_name):
         try:
@@ -106,8 +112,9 @@ class MySQLOperators:
             cur = self.mysql_conn.cursor()
             cur.execute(truncate_table)
             self.mysql_conn.commit()
-        except:
-            logging.ERROR(f"cant truncate data from: {table_name}")
+        except Exception:
+            logging.exception(f"cant truncate data from: {table_name}")
+            raise
     
     def dump_table_into_path(self, table_name):
         try:
@@ -117,9 +124,10 @@ class MySQLOperators:
                 file_name = tbl_name.replace(".", "__")
                 self.mysqlhook.bulk_dump(tbl_name, os.path.join(priv[0], f"{file_name}.txt"))
             else:
-                logging.ERROR("missing priviledge")
-        except:
-            logging.ERROR(f"cant dump {table_name}")
+                raise RuntimeError("missing privilege: secure_file_priv is not set")
+        except Exception:
+            logging.exception(f"cant dump {table_name}")
+            raise
     def load_data_into_table(self, table_name):
         try:
             priv = self.mysqlhook.get_first("SELECT @@global.secure_file_priv")
@@ -130,6 +138,7 @@ class MySQLOperators:
                 cur.execute(load_data_into_tbl)
                 self.mysql_conn.commit()
             else:
-                logging.ERROR("missing priviledge")
-        except:
-            logging.ERROR(f"cant load {table_name}")
+                raise RuntimeError("missing privilege: secure_file_priv is not set")
+        except Exception:
+            logging.exception(f"cant load {table_name}")
+            raise
