@@ -62,7 +62,7 @@ extract -> transform -> load -> publish_marts
 
 - `extract`: doc MySQL va ghi sang `staging.stg_*`.
 - `transform`: tao dimension (`dim_*`) trong schema `warehouse`.
-- `load`: tao fact table `warehouse.fact_orders`.
+- `load`: tao 2 fact table `warehouse.fact_order_items` (1 dong = 1 mon) va `warehouse.fact_payments` (1 dong = 1 lan thanh toan), roi `validate_fact_totals` doi chieu tong voi staging.
 - `publish_marts`: tao bang tong hop trong schema `mart` de BI dung truc tiep.
 
 Vai tro Data Engineer:
@@ -75,7 +75,7 @@ Vai tro Data Engineer:
 Mo hinh muc tieu:
 
 - Star schema don gian.
-- `fact_orders` o trung tam.
+- 2 fact o trung tam: `fact_order_items` va `fact_payments` (xem `docs/WAREHOUSE_DESIGN.md`).
 - Cac dimension: `dim_customers`, `dim_products`, `dim_sellers`, `dim_dates`, `dim_payments`, `dim_geolocation`.
 - Data marts phuc vu BI: `mart_sales_daily`, `mart_product_performance`, `mart_city_revenue`.
 

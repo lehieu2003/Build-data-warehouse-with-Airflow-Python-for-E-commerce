@@ -1,5 +1,8 @@
 # Runtime screenshots and pipeline evidence
 
+> **Luu y:** cac anh chup man hinh trong file nay duoc chup truoc khi tach `fact_orders` thanh `fact_order_items` va `fact_payments`. Phan van ban da cap nhat theo thiet ke moi; anh cu co the van hien `transform_fact_orders` / `fact_orders`.
+
+
 Tai lieu nay dung de giai thich cac hinh anh minh chung khi project dang chay. Nguoi doc nen hieu duoc Airflow dang orchestrate pipeline, PostgreSQL warehouse da co cac schema dung, va Docker Desktop dang chay day du cac container can thiet.
 
 ## 1. Cach luu hinh
@@ -49,7 +52,7 @@ Y nghia tung nhom:
 
 - `extract`: doc du lieu tu MySQL source database va load vao PostgreSQL staging.
 - `transform`: tao cac dimension tables nhu customers, products, sellers, dates, payments va geolocation.
-- `load`: tao `fact_orders`.
+- `load`: tao `fact_order_items`, `fact_payments` va chay `validate_fact_totals`.
 - `publish_marts`: publish cac bang mart phuc vu BI.
 
 Trong Grid view ben trai, cac o mau xanh la cac task da chay thanh cong. Cac o mau do la run bi fail o mot thoi diem nao do. Khi phong van, co the noi rang Airflow giup theo doi tung task, xem lich su run, duration va log khi pipeline loi.
@@ -154,25 +157,22 @@ dim_geolocation
 dim_payments
 dim_products
 dim_sellers
-fact_orders
+fact_order_items
+fact_payments
 ```
 
 Day la dimensional model cua project.
 
-`fact_orders` la fact table trung tam, chua cac metric nhu:
+Co 2 fact table (xem `docs/WAREHOUSE_DESIGN.md`):
 
-- price
-- freight value
-- total amount
-- payment value
-- delivery time
-- estimated delivery time
+- `fact_order_items` (1 dong = 1 mon): price, freight value, total amount, delivery time, estimated delivery time
+- `fact_payments` (1 dong = 1 lan thanh toan): payment value
 
 Dimension tables dung de cat lat du lieu theo customer, date, geography, payment, product va seller.
 
 Cau tra loi ngan gon bang tieng Anh:
 
-> The warehouse schema uses a simple star schema. The central fact table is fact_orders, and the surrounding dimensions provide descriptive context such as customer, product, seller, date, payment, and geography.
+> The warehouse schema uses a simple star schema. There are two fact tables, fact_order_items (one row per order item) and fact_payments (one row per payment line), and the surrounding dimensions provide descriptive context such as customer, product, seller, date, payment, and geography.
 
 ## 7. Docker Desktop containers
 

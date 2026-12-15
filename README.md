@@ -9,12 +9,28 @@ Tai lieu setup va giai thich chi tiet cho nguoi moi hoc Data Engineering nam o:
 - [Giai thich Dockerfile va Docker Compose](docs/DOCKER.md)
 - [Giai thich runtime screenshots: Airflow, pgAdmin, Docker](docs/RUNTIME_SCREENSHOTS.md)
 - [Troubleshooting debug Docker/Airflow CLI](docs/DEBUG_DOCKER_CLI_TROUBLESHOOTING.md)
+- [Thiet ke warehouse v2: grain, surrogate key, doi chieu so lieu](docs/WAREHOUSE_DESIGN.md)
 - [Data Engineer Workflow](docs/DATA_ENGINEER_WORKFLOW.md)
 - [Huong dan setup CI/CD co ban cho project nay](docs/CICD_SETUP.md)
 - [Huong dan CD demo len Render free](docs/CD_RENDER_FREE.md)
 - [Case study debug CD Render tu log](docs/CD_DEBUG_CASE_STUDY.md)
 - [Lua chon tiep theo sau khi Render free khong du RAM](docs/CD_OPTIONS_AFTER_RENDER.md)
 - [Chay ETL mien phi bang GitHub Actions](docs/GITHUB_ACTIONS_ETL_FREE.md)
+
+## Warehouse design (v2)
+
+![Star schema](docs/images/star_schema.png)
+
+- Two fact tables with explicit grain: `fact_order_items` (one row per order item) and
+  `fact_payments` (one row per payment line). Facts store dimension **surrogate keys**.
+- The first version joined items with payments in one fact, which inflated revenue by 4.6% and
+  `payment_value` by 27.9%. Details and numbers: [docs/WAREHOUSE_DESIGN.md](docs/WAREHOUSE_DESIGN.md).
+- Reconciliation at three levels: the `validate_fact_totals` Airflow task, 14 pandas tests
+  (`python -m pytest tests -q`, also run in CI) and 36 dbt tests for the Snowflake variant.
+- Verified end to end on Airflow 2.9.2 (MySQL -> Postgres, 14/14 tasks); the dbt variant was
+  verified with dbt + DuckDB, not on a real Snowflake account.
+
+![DAG](docs/images/dag_graph.png)
 
 🚀 Just completed an exciting ELT data pipeline project focused on eCommerce data! This end-to-end pipeline extracts sales data, stages it for further analysis, and transforms it into actionable insights in a data warehouse.
 

@@ -167,7 +167,8 @@ Day la step quan trong nhat khi can debug loi ETL.
 
 Neu DAG success, workflow chay them SQL verify:
 
-- `warehouse.fact_orders`
+- `warehouse.fact_order_items`
+- `warehouse.fact_payments`
 - `mart.mart_sales_daily`
 - `mart.mart_product_performance`
 - `mart.mart_city_revenue`
@@ -221,7 +222,7 @@ Trong workflow hien tai, cac van de nay da duoc giam rat nhieu nhờ:
 Neu extract, transform, load deu success nhung 3 task mart fail, thi loi thuong nam o:
 
 - SQL publish mart
-- ep kieu du lieu trong `fact_orders`
+- ep kieu du lieu trong `fact_order_items`
 - du lieu khong hop voi aggregate/join
 
 Luc nay hay doc phan:

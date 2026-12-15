@@ -217,7 +217,7 @@ docker exec de_psql psql -U admin -d postgres -c "SELECT COUNT(*) AS fact_rows F
 Ket qua mong doi:
 
 - Staging co 9 bang `stg_*`.
-- Warehouse co 7 bang (`dim_*`, `fact_orders`).
+- Warehouse co 8 bang (6 `dim_*`, `fact_order_items`, `fact_payments`).
 - `fact_rows > 0`.
 
 Sau khi xac nhan bang CLI, co the mo them pgAdmin de kiem tra du lieu bang GUI:
