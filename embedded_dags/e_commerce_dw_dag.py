@@ -189,6 +189,7 @@ with DAG(
     description="ETL process for E-commerce Data Warehouse",
     schedule_interval=schedule_interval,
     catchup=False,
+    max_active_runs=1,
 ) as dag:
     with TaskGroup("extract") as extract_group:
         extract_task = PythonOperator(task_id="extract_and_load_to_staging", python_callable=extract_and_load_to_staging)
