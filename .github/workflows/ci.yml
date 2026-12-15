@@ -36,6 +36,16 @@ jobs:
           POSTGRES_HOST_AUTH_METHOD=trust
           EOF
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run warehouse reconciliation tests
+        run: |
+          pip install pandas pytest
+          python -m pytest tests -q
+
       - name: Validate Docker Compose file
         run: docker compose config --quiet
 
