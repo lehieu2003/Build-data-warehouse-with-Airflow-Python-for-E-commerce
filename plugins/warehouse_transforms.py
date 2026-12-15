@@ -11,6 +11,9 @@ They share conformed dimensions (customer, date) instead.
 import pandas as pd
 
 
+UNKNOWN_KEY = -1
+
+
 def _zip5(s):
     return s.astype(str).str.zfill(5)
 
@@ -54,7 +57,12 @@ def build_dim_geolocation(stg_geolocation):
     # dedupe BEFORE assigning the key so keys are contiguous and unique
     df = df.drop_duplicates(subset=["geolocation_zip_code_prefix"]).reset_index(drop=True)
     df["geolocation_key"] = df.index + 1
-    return df
+    # "Unknown member": facts whose zip is missing from the geolocation source
+    # point here instead of NULL, so no revenue disappears from city reports.
+    unknown = {c: None for c in df.columns}
+    unknown.update(geolocation_zip_code_prefix="00000", geolocation_city="Unknown",
+                   geolocation_state="NA", geolocation_key=UNKNOWN_KEY)
+    return pd.concat([pd.DataFrame([unknown]), df], ignore_index=True)
 
 
 def build_dim_dates(start="2016-01-01", end="2025-12-31"):
@@ -108,6 +116,7 @@ def build_fact_order_items(stg_orders, stg_items, stg_customers,
         dim_geolocation[["geolocation_zip_code_prefix", "geolocation_key"]],
         left_on="customer_zip_code_prefix", right_on="geolocation_zip_code_prefix", how="left",
     )
+    df["geolocation_key"] = df["geolocation_key"].fillna(UNKNOWN_KEY).astype(int)
     cols = ["order_id", "order_item_id", "customer_key", "product_key", "seller_key",
             "geolocation_key", "order_date_key", "order_status",
             "price", "freight_value", "total_amount",

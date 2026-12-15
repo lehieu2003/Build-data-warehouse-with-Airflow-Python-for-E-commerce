@@ -55,7 +55,7 @@ def test_dim_keys_unique(w, dim, key):
     assert d[key].is_unique and d[key].notna().all()
 
 
-@pytest.mark.parametrize("col", ["customer_key", "product_key", "seller_key"])
+@pytest.mark.parametrize("col", ["customer_key", "product_key", "seller_key", "geolocation_key"])
 def test_fact_items_keys_all_resolve(w, col):
     assert w[2][col].notna().all()
 
@@ -68,3 +68,10 @@ def test_fact_keys_exist_in_dims(w):
     _, dims, foi, fp = w
     assert foi["customer_key"].isin(dims["cust"]["customer_key"]).all()
     assert fp["payment_key"].isin(dims["pay"]["payment_key"]).all()
+
+
+def test_unknown_geolocation_member_catches_missing_zips(w):
+    _, dims, foi, _ = w
+    assert (dims["geo"]["geolocation_key"] == wt.UNKNOWN_KEY).sum() == 1
+    assert foi["geolocation_key"].isin(dims["geo"]["geolocation_key"]).all()
+    assert (foi["geolocation_key"] == wt.UNKNOWN_KEY).sum() > 0  # the known ~302 items
